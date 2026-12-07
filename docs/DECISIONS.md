@@ -37,3 +37,11 @@ Append an entry (date + decision + why + rejected alternatives) in the same turn
 - Why: vuln-watch matched undici 8.11.2 (pinned by `@deepseek-ai/dsh-http-proxy` and `dsh-web-fetch-http`), nested zod 4.4.3, `@modelcontextprotocol/client` 2.2.0, and fflate 0.8.2 under `@deepseek-ai/libreoffice-kit`.
 - The undici override is version-scoped to 8.x so `@electron/get` can keep undici 7.30.1. A blanket `"undici": "8.12.4"` was rejected because it would force Electron's downloader onto 8.x.
 - `npm test` (10 tests) passed. `npm audit` and osv-scanner are clean, including dev.
+
+## 2026-12-07 Override ws and cross-spawn
+
+- Added npm overrides: `ws` 8.23.0 and `cross-spawn` 7.1.1. Nothing else moved in `package-lock.json`.
+- Why: `npm audit` listed ws 8.22.0 (GHSA-37g9-w4hg-h9qr, memory exhaustion via unbounded automatic pong replies) and cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f). ws comes in through `dsh-api-gateway`, `@google/genai`, `openai`, and the inspector. cross-spawn comes in through `@modelcontextprotocol/client`.
+- The ws override is unscoped. Every ws in the tree was 8.x, so there is no other major to protect. The undici case was different (`@electron/get` needs 7.x).
+- cross-spawn is pinned at 7.1.1. The audit range runs through 7.1.0, so 7.1.0 is rejected. 7.1.2 exists but was not asked for. Its dependencies match 7.0.6.
+- `npm ls ws cross-spawn` shows only 8.23.0 and 7.1.1. `npm audit` finds 0 vulnerabilities. `npm test` (10 tests) passed. `bin/dsh-linux --port 3091` reached ready and painted the window.
