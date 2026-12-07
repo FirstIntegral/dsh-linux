@@ -17,7 +17,9 @@ Naming follows DeepSeek's published brand guidelines (`BRAND_GUIDELINES.md` in t
 ## Commands
 
 - Install: `npm install` (Node >= 24; this machine has Node 26). `scripts/postinstall.mjs` downloads Electron and the node-pty prebuild.
-- Test: `npm test` (pure helpers in `src/ready.mjs` and `src/nav.mjs`; no Electron)
+- Test: `npm test` (pure helpers in `src/ready.mjs` and `src/nav.mjs`, plus the `src/parent-watch.mjs` preload; no Electron)
+- Looped launch or signal tests: `bin/dsh-linux --ozone-platform=headless --port <n>`, so no window flashes on the user's screen. A window close can be driven headless with `--remote-debugging-port=<n>` and `window.close()` over CDP.
+- Do not put a `pgrep -f`/`pkill -f` pattern inline in the same shell command: it matches that shell's own command line. Put it in a script file.
 - Run: `bin/dsh-linux` (`--port` or `DSH_LINUX_PORT`, default 3080)
 - Menu: `bin/install-desktop.sh`
 
@@ -31,7 +33,7 @@ Documentation, not authorisation: `checkpoint.sh` cross-checks this against `git
 ## Session files
 
 - `session_compact.md` — AI handoff state. Read FIRST at session start; rewrite at end of session / milestone. Local-only (gitignored): never commit unless the user says otherwise.
-- `session_transcript.md` — human-ONLY narrative log. Append at milestones; AI NEVER reads it unless the user explicitly asks. Local-only (gitignored): never commit unless the user says otherwise.
+- `session_transcript.md` — retired. Do not create, append to, or open it. An old copy stays gitignored.
 - `docs/DECISIONS.md` — ADR log; append decision + why in the same turn it is made. Versioned (committed in repos).
 - `notes.allow` — optional extra paths copied to the private machine-notes repo. Gitignored. One relative path per line.
 - `.gitignore` — ignores the session files above, `claude_memory_import.md`, `notes.allow`, and legacy session paths. Sites under `~/Projects/sites/` also ignore `AGENTS.md` / `CLAUDE.md`.
