@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test src/ready.test.mjs src/nav.test.mjs",
+    "test": "node --test src/ready.test.mjs src/nav.test.mjs src/parent-watch.test.mjs",
     "postinstall": "node scripts/postinstall.mjs"
   },
   "dependencies": {

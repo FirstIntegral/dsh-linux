@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { homedir } from 'node:os'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { allowMainNavigation, allowPopupNavigation, classifyOpen } from './nav.mjs'
 import { isLoopbackUrl, parsePort, parseReadyLine, redact, stripTokenQuery } from './ready.mjs'
 
@@ -325,11 +325,14 @@ function boot() {
   remember(`dsh-linux: starting dsh web --no-open --port ${String(port)}`)
   // detached: the CLI and the workers it forks share a group we can signal
   // without signaling Electron. process.execPath is Electron, so the binary is `node`.
-  child = spawn('node', [bin, 'web', '--no-open', '--port', String(port)], {
+  // stdin is a pipe we never write to. parent-watch.mjs stops the group when it
+  // closes, so the child cannot outlive this process (src/parent-watch.mjs).
+  const watch = pathToFileURL(path.join(projectRoot, 'src', 'parent-watch.mjs')).href
+  child = spawn('node', ['--import', watch, bin, 'web', '--no-open', '--port', String(port)], {
     cwd: projectRoot,
     detached: true,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: childEnv(),
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...childEnv(), DSH_LINUX_PARENT_WATCH: '1' },
   })
   if (child.stdout) attach(child.stdout)
   if (child.stderr) attach(child.stderr)
